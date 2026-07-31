@@ -1,0 +1,416 @@
+<html lang="vi"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sổ học bài</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --paper:#EAF0F6;
+    --paper-line:#C9D6E4;
+    --card:#FFFFFF;
+    --ink:#1B2A41;
+    --ink-soft:#5B6B82;
+    --accent:#6C7BC4;
+    --accent-dark:#3E4A8C;
+    --done:#2F6F4E;
+    --done-bg:#E1F0E6;
+    --undone:#B84A2C;
+    --undone-bg:#FBE7E0;
+    --pending-bg:#F3F0E8;
+    --pending-line:#DCD6C6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 36px;
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 64px;
+  }
+  .notebook{
+    width:100%;
+    max-width:560px;
+    display:flex;
+    background:var(--card);
+    border-radius:14px;
+    box-shadow: 0 1px 0 rgba(27,42,65,0.05), 0 8px 24px rgba(27,42,65,0.08);
+    overflow:hidden;
+    min-height:520px;
+  }
+  .binding{
+    width:34px;
+    background:var(--accent);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 0;
+    gap:22px;
+    flex-shrink:0;
+  }
+  .binding .ring{
+    width:14px;
+    height:14px;
+    border-radius:50%;
+    background:var(--paper);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
+  }
+  .page{
+    flex:1;
+    padding:28px 28px 24px;
+    min-width:0;
+  }
+  header{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    margin-bottom:6px;
+    gap:12px;
+  }
+  .nav-btn{
+    border:none;
+    background:transparent;
+    color:var(--accent-dark);
+    font-size:20px;
+    cursor:pointer;
+    padding:4px 8px;
+    border-radius:8px;
+    line-height:1;
+  }
+  .nav-btn:hover{ background:var(--paper); }
+  .date-block{ text-align:center; flex:1; }
+  .weekday{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:26px;
+    letter-spacing:0.2px;
+    margin:0;
+  }
+  .fulldate{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:2px 0 0;
+  }
+  .today-tag{
+    display:inline-block;
+    margin-top:6px;
+    font-size:11px;
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--accent-dark);
+    background:#EEF0FB;
+    padding:2px 8px;
+    border-radius:20px;
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    margin:10px 0 20px;
+  }
+  .add-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:20px;
+  }
+  .add-row input{
+    flex:1;
+    padding:10px 12px;
+    border:1px solid var(--paper-line);
+    border-radius:9px;
+    font-size:14.5px;
+    font-family:inherit;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .add-row input:focus{
+    outline:none;
+    border-color:var(--accent);
+    background:#fff;
+  }
+  .add-row button{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:0 18px;
+    border-radius:9px;
+    font-size:14px;
+    font-weight:500;
+    cursor:pointer;
+  }
+  .add-row button:hover{ background:var(--accent-dark); }
+
+  ul.tasks{ list-style:none; margin:0; padding:0; }
+  .empty-hint{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    padding:36px 10px;
+    border:1px dashed var(--paper-line);
+    border-radius:10px;
+  }
+  li.task{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 12px;
+    border-radius:10px;
+    margin-bottom:8px;
+    background:var(--pending-bg);
+    border:1px solid var(--pending-line);
+    transition: background .15s, border-color .15s;
+  }
+  li.task.done{ background:var(--done-bg); border-color:#BFDECB; }
+  li.task.notdone{ background:var(--undone-bg); border-color:#F0C9BB; }
+
+  .task-text{
+    flex:1;
+    font-size:14.5px;
+    line-height:1.4;
+    word-break:break-word;
+  }
+  li.task.done .task-text{ color:var(--done); text-decoration:line-through; text-decoration-color:#9BC7AC; }
+  li.task.notdone .task-text{ color:var(--undone); }
+
+  .stamp-btn{
+    width:30px; height:30px;
+    border-radius:50%;
+    border:1.5px solid var(--paper-line);
+    background:#fff;
+    font-size:14px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ink-soft);
+    flex-shrink:0;
+    transition: transform .1s;
+  }
+  .stamp-btn:active{ transform: scale(0.9) rotate(-6deg); }
+  .stamp-btn.check.active{ background:var(--done); border-color:var(--done); color:#fff; }
+  .stamp-btn.cross.active{ background:var(--undone); border-color:var(--undone); color:#fff; }
+
+  .del-btn{
+    border:none; background:transparent; color:var(--ink-soft);
+    font-size:16px; cursor:pointer; padding:4px 2px; flex-shrink:0;
+    opacity:0.55;
+  }
+  .del-btn:hover{ opacity:1; color:var(--undone); }
+
+  footer{
+    margin-top:18px;
+    padding-top:14px;
+    border-top:1px dashed var(--paper-line);
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    font-family:'IBM Plex Mono', monospace;
+  }
+  footer span b{ color:var(--ink); }
+
+  @media (max-width:480px){
+    .page{ padding:22px 16px 18px; }
+    .binding{ width:24px; gap:16px; }
+    .binding .ring{ width:10px; height:10px; }
+    .weekday{ font-size:21px; }
+  }
+</style>
+</head>
+<body>
+  <div class="notebook">
+    <div class="binding" id="binding"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+    <div class="page">
+      <header>
+        <button class="nav-btn" id="prevDay" aria-label="Ngày trước" title="Ngày trước">‹</button>
+        <div class="date-block">
+          <p class="weekday" id="weekday">Thứ Sáu</p>
+          <p class="fulldate" id="fulldate">31/07/2026</p>
+          <span class="today-tag" id="todayTag" style="display: inline-block;">Hôm nay</span>
+        </div>
+        <button class="nav-btn" id="nextDay" aria-label="Ngày sau" title="Ngày sau">›</button>
+      </header>
+      <p class="subtitle">Hôm nay cần học gì?</p>
+
+      <div class="add-row">
+        <input type="text" id="taskInput" placeholder="Ví dụ: Học từ vựng Unit 5..." maxlength="200">
+        <button id="addBtn">Thêm</button>
+      </div>
+
+      <ul class="tasks" id="taskList"><div class="empty-hint">Chưa có việc nào cho ngày này. Thêm việc cần học ở trên nhé.</div></ul>
+
+      <footer>
+        <span>Tổng: <b id="countTotal">0</b></span>
+        <span>Xong: <b id="countDone">0</b></span>
+        <span>Chưa xong: <b id="countNotdone">0</b></span>
+      </footer>
+    </div>
+  </div>
+
+<script>
+(function(){
+  var weekdayNames = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+
+  function fmtDateKey(d){
+    var y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+    return y+'-'+m+'-'+day;
+  }
+  function fmtDateDisplay(d){
+    var day=String(d.getDate()).padStart(2,'0'), m=String(d.getMonth()+1).padStart(2,'0'), y=d.getFullYear();
+    return day+'/'+m+'/'+y;
+  }
+  function isSameDay(a,b){
+    return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+  }
+
+  var today = new Date();
+  var currentDate = new Date();
+  var tasks = [];
+
+  var binding = document.getElementById('binding');
+  for(var i=0;i<8;i++){
+    var r=document.createElement('div');
+    r.className='ring';
+    binding.appendChild(r);
+  }
+
+  var weekdayEl = document.getElementById('weekday');
+  var fulldateEl = document.getElementById('fulldate');
+  var todayTag = document.getElementById('todayTag');
+  var taskListEl = document.getElementById('taskList');
+  var input = document.getElementById('taskInput');
+  var addBtn = document.getElementById('addBtn');
+  var countTotal = document.getElementById('countTotal');
+  var countDone = document.getElementById('countDone');
+  var countNotdone = document.getElementById('countNotdone');
+
+  function key(){ return 'tasks:'+fmtDateKey(currentDate); }
+
+  function renderDate(){
+    weekdayEl.textContent = weekdayNames[currentDate.getDay()];
+    fulldateEl.textContent = fmtDateDisplay(currentDate);
+    todayTag.style.display = isSameDay(currentDate, today) ? 'inline-block' : 'none';
+  }
+
+  function renderTasks(){
+    taskListEl.innerHTML = '';
+    if(tasks.length === 0){
+      var hint = document.createElement('div');
+      hint.className = 'empty-hint';
+      hint.textContent = 'Chưa có việc nào cho ngày này. Thêm việc cần học ở trên nhé.';
+      taskListEl.appendChild(hint);
+    }
+    var done=0, notdone=0;
+    tasks.forEach(function(t){
+      var li = document.createElement('li');
+      li.className = 'task' + (t.status==='done' ? ' done' : t.status==='notdone' ? ' notdone' : '');
+
+      var span = document.createElement('span');
+      span.className = 'task-text';
+      span.textContent = t.text;
+
+      var checkBtn = document.createElement('button');
+      checkBtn.className = 'stamp-btn check' + (t.status==='done' ? ' active' : '');
+      checkBtn.innerHTML = '&#10003;';
+      checkBtn.title = 'Đánh dấu đã xong';
+      checkBtn.setAttribute('aria-label','Đã xong');
+      checkBtn.onclick = function(taskId){
+        return function(){
+          var task = tasks.find(function(x){return x.id===taskId;});
+          task.status = task.status==='done' ? 'pending' : 'done';
+          saveAndRender();
+        };
+      }(t.id);
+
+      var crossBtn = document.createElement('button');
+      crossBtn.className = 'stamp-btn cross' + (t.status==='notdone' ? ' active' : '');
+      crossBtn.innerHTML = '&#10007;';
+      crossBtn.title = 'Đánh dấu chưa xong';
+      crossBtn.setAttribute('aria-label','Chưa xong');
+      crossBtn.onclick = function(taskId){
+        return function(){
+          var task = tasks.find(function(x){return x.id===taskId;});
+          task.status = task.status==='notdone' ? 'pending' : 'notdone';
+          saveAndRender();
+        };
+      }(t.id);
+
+      var delBtn = document.createElement('button');
+      delBtn.className = 'del-btn';
+      delBtn.innerHTML = '&#10005;';
+      delBtn.title = 'Xoá việc này';
+      delBtn.setAttribute('aria-label','Xoá');
+      delBtn.onclick = function(taskId){
+        return function(){
+          tasks = tasks.filter(function(x){return x.id!==taskId;});
+          saveAndRender();
+        };
+      }(t.id);
+
+      li.appendChild(span);
+      li.appendChild(checkBtn);
+      li.appendChild(crossBtn);
+      li.appendChild(delBtn);
+      taskListEl.appendChild(li);
+
+      if(t.status==='done') done++;
+      if(t.status==='notdone') notdone++;
+    });
+    countTotal.textContent = tasks.length;
+    countDone.textContent = done;
+    countNotdone.textContent = notdone;
+  }
+
+  async function loadTasks(){
+    taskListEl.innerHTML = '<div class="empty-hint">Đang tải...</div>';
+    try{
+      var result = await window.storage.get(key(), false);
+      tasks = result && result.value ? JSON.parse(result.value) : [];
+    }catch(e){
+      tasks = [];
+    }
+    renderDate();
+    renderTasks();
+  }
+
+  async function saveAndRender(){
+    renderTasks();
+    try{
+      await window.storage.set(key(), JSON.stringify(tasks), false);
+    }catch(e){
+      console.error('Lỗi lưu dữ liệu', e);
+    }
+  }
+
+  function addTask(){
+    var text = input.value.trim();
+    if(!text) return;
+    tasks.push({ id: 't'+Date.now()+Math.random().toString(36).slice(2,7), text: text, status: 'pending' });
+    input.value = '';
+    saveAndRender();
+  }
+
+  addBtn.onclick = addTask;
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter') addTask();
+  });
+
+  document.getElementById('prevDay').onclick = function(){
+    currentDate.setDate(currentDate.getDate()-1);
+    loadTasks();
+  };
+  document.getElementById('nextDay').onclick = function(){
+    currentDate.setDate(currentDate.getDate()+1);
+    loadTasks();
+  };
+
+  loadTasks();
+})();
+</script>
+
+
+</body></html>
